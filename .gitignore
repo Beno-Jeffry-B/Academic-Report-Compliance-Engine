@@ -1,0 +1,26 @@
+# Claude Code local settings
+.claude/settings.local.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Environment
+.env
+.env.local
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Sample student reports — never commit real student work
+samples/
+*.docx
+*.pdf
+!docs/**/*.pdf
