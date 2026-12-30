@@ -24,3 +24,10 @@ samples/
 *.docx
 *.pdf
 !docs/**/*.pdf
+
+# Real documents used for local validation, and anything generated from them
+corpus/documents/
+corpus/output/
+# Generated test fixtures (tests build these from tests/build_fixtures.py)
+tests/fixtures/generated/
+build/

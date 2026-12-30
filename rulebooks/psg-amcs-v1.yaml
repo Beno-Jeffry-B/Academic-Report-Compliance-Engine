@@ -1,0 +1,398 @@
+# ReportGuard rulebook. Change values here; the program does not need to change.
+# schema.json explains every field. A finished version is never edited: copy it to v2 instead.
+#
+# severity is the MOST serious result a rule may give. Anything the program had to work out
+# (rather than read) is shown as a warning whatever is written here.
+rulebook:
+  id: psg-amcs
+  version: 1
+  status: draft          # becomes "ratified" once faculty sign it off
+  note: From the meeting notes of 23 Dec 2026 (MOM) and one faculty review of a real report (REVIEW).
+
+rules:
+  # ---- Fonts, alignment, spacing ----
+  - id: font.same-family
+    title: Same font throughout
+    problem: More than one font is used
+    source: [MOM 1.1, MOM 3, REVIEW 1]
+    check: font_family_consistent
+    severity: error
+    fix: Select the text and choose the main font, or press Ctrl+Space to remove hand-applied formatting.
+  - id: font.arial
+    title: Body text in Arial
+    problem: The report is not in Arial
+    source: [MOM 1.4]
+    check: font_family_expected
+    severity: warning    # the notes say "wherever required" without saying where
+    params: {family: Arial}
+    fix: Ask your guide whether your report must use Arial. If so, change the Normal style to Arial.
+  - id: font.same-size
+    title: Same font size for the same kind of text
+    problem: Text sizes do not match
+    source: [MOM 1.1, MOM 3]
+    check: font_size_consistent
+    severity: error
+    fix: Set the size on the style (Normal, Heading 1, Heading 2) instead of on single paragraphs.
+  - id: text.justified
+    title: Body paragraphs justified
+    problem: Paragraphs are not justified
+    source: [MOM 1.2, MOM 3]
+    check: alignment
+    severity: error
+    params: {expected: justify, min_chars: 100}
+    fix: Click in the paragraph and press Ctrl+J, or set the Normal style to Justified.
+  - id: spacing.lines
+    title: Same line spacing throughout
+    problem: Line spacing changes
+    source: [MOM 1.3, MOM 3]
+    check: line_spacing_consistent
+    severity: error
+    params: {min_chars: 100}
+    fix: Set Line Spacing on the Normal style and remove it from single paragraphs.
+  - id: spacing.paragraphs
+    title: Same space between paragraphs
+    problem: Space between paragraphs changes
+    source: [MOM 1.3, MOM 3]
+    check: paragraph_spacing_consistent
+    severity: error
+    params: {min_chars: 100}
+    fix: In Paragraph settings use the same Before and After values for all body text.
+  - id: spacing.margins
+    title: Same margins on every page
+    problem: Page margins change
+    source: [MOM 1.3]
+    check: margins_consistent
+    severity: error
+    fix: In Layout > Margins choose the same margins and apply them to the whole document.
+
+  # ---- Figures and tables ----
+  - id: caption.present
+    title: Every figure and table has a numbered caption
+    problem: Figures or tables have no numbered caption
+    source: [MOM 3, REVIEW 6]
+    check: caption_missing
+    severity: error
+    fix: Right-click the figure or table and choose Insert Caption.
+  - id: caption.called-figure
+    title: Pictures and diagrams are called "Figure"
+    problem: A picture is not called a Figure
+    source: [MOM 2.3]
+    check: caption_label
+    severity: error
+    fix: Change the first word of the caption to Figure, whatever the picture shows.
+  - id: caption.position
+    title: Figure titles below, table titles above
+    problem: A caption is on the wrong side
+    source: [MOM 2.4]
+    check: caption_position
+    severity: error
+    params: {figure: below, table: above}
+    fix: Cut the caption and paste it on the other side of the figure or table.
+  - id: figure.number-format
+    title: Figures numbered by chapter (Figure 2.1)
+    problem: Figure numbers have the wrong form
+    source: [MOM 2.6]
+    check: caption_number_format
+    severity: error
+    params: {kind: figure}
+    fix: Use the chapter number and a count, such as Figure 2.1. Do not use section numbers.
+  - id: figure.sequence
+    title: Figure numbers in order, none repeated
+    problem: Figure numbers are out of order or repeated
+    source: [MOM 2.6, MOM 3]
+    check: caption_sequence
+    severity: error
+    params: {kind: figure}
+    fix: Renumber this figure and the ones after it, then update the text that mentions them.
+  - id: table.number-format
+    title: Tables numbered by chapter (Table 2.1)
+    problem: Table numbers have the wrong form
+    source: [MOM 2.5]
+    check: caption_number_format
+    severity: warning    # the notes give this format for figures only
+    params: {kind: table}
+    fix: Use the chapter number and a count, such as Table 2.1.
+  - id: table.sequence
+    title: Table numbers in order, none repeated
+    problem: Table numbers are out of order or repeated
+    source: [MOM 2.5, MOM 3]
+    check: caption_sequence
+    severity: error
+    params: {kind: table}
+    fix: Renumber this table and the ones after it, then update the text that mentions them.
+  - id: figure.mentioned
+    title: Every figure mentioned in the text by number
+    problem: Figures are never mentioned in the text
+    source: [MOM 2.2, MOM 3, REVIEW 6]
+    check: caption_mentioned
+    severity: error
+    params: {kind: figure}
+    fix: Add a sentence that uses the number, such as "Figure 2.1 shows the login flow".
+  - id: table.mentioned
+    title: Every table mentioned in the text by number
+    problem: Tables are never mentioned in the text
+    source: [MOM 2.2, MOM 3, REVIEW 6]
+    check: caption_mentioned
+    severity: error
+    params: {kind: table}
+    fix: Add a sentence that uses the number, such as "Table 2.1 lists the modules".
+  - id: mention.exists
+    title: The text only mentions figures and tables that exist
+    problem: The text mentions a figure or table that does not exist
+    source: [ADDED]
+    check: mention_exists
+    severity: warning
+    fix: Correct the number in the sentence, or add the missing figure or table.
+  - id: table.borders
+    title: Tables have visible borders
+    problem: Table lines are missing
+    source: [MOM 1.6, MOM 3]
+    check: table_borders
+    severity: error
+    fix: Select the table, then Table Design > Borders > All Borders.
+
+  # ---- Equations ----
+  - id: equation.numbered
+    title: Every equation has a number on the same line
+    problem: Equations have no number beside them
+    source: [MOM 1.8, MOM 3]
+    check: equation_numbered
+    severity: error
+    fix: Click at the end of the equation, type #(2.3) and press Enter. Word puts the number at the right.
+  - id: equation.right
+    title: Equation numbers at the right margin
+    problem: Equation numbers are not at the right margin
+    source: [MOM 1.8]
+    check: equation_number_right
+    severity: error
+    fix: Use a right-aligned tab stop at the margin, or type #(2.3) at the end of the equation and press Enter.
+  - id: equation.sequence
+    title: Equation numbers by chapter, in order, none repeated
+    problem: Equation numbers are out of order or repeated
+    source: [MOM 1.8]
+    check: equation_sequence
+    severity: warning    # the notes show the format in an example but do not state a rule
+    fix: Renumber this equation and the ones after it.
+  - id: equation.mentioned
+    title: Every equation mentioned in the text by number
+    problem: Equations are never mentioned in the text
+    source: [MOM 1.8, MOM 3]
+    check: equation_mentioned
+    severity: error
+    fix: Add a sentence that uses the number, such as "as given in equation (2.3)".
+
+  # ---- References ----
+  - id: references.last
+    title: A References section at the end
+    problem: The References section is missing or not at the end
+    source: [MOM 1.7, MOM 3]
+    check: references_section
+    severity: error
+    fix: Add a heading called REFERENCES after the conclusion and list your sources there.
+  - id: references.match
+    title: Sources in the text and in the list match
+    problem: Sources in the text and in the list do not match
+    source: [MOM 1.7, MOM 3]
+    check: citations_match
+    severity: warning
+    enabled: false       # switched off 29 Dec 2026. The meeting notes ask for it (1.7), so confirm with faculty
+    fix: Cite each source as [n] where you used it, and list every cited source in the References.
+
+  # ---- Contents and page numbers ----
+  - id: contents.depth
+    title: Contents stops at x.y
+    problem: The contents page goes too deep
+    source: [REVIEW 2]
+    check: contents_depth
+    severity: error
+    params: {max_level: 2}
+    fix: In References > Table of Contents > Custom, set Show levels to 2.
+  - id: contents.headings
+    title: Contents matches the headings
+    problem: The contents page does not match the headings
+    source: [MOM 1.5, MOM 3]
+    check: contents_match_headings
+    severity: error
+    params: {max_level: 2}
+    fix: >-
+      If Word made the contents, right-click it and choose Update Field > Update entire table. If it was typed by
+      hand, correct the lines listed here.
+  - id: contents.pages
+    title: Contents page numbers are right
+    problem: The contents page shows wrong page numbers
+    source: [MOM 1.5, MOM 3]
+    check: contents_pages
+    severity: error
+    fix: >-
+      If Word made the contents, right-click it, choose Update Field and update page numbers. If it was typed by
+      hand, correct each number. Then export the PDF again.
+  - id: figure.list
+    title: List of figures matches the figures
+    problem: The list of figures is wrong
+    source: [MOM 1.5]
+    check: list_pages
+    severity: error
+    params: {kind: figure}
+    fix: Right-click the list of figures and choose Update Field, then export the PDF again.
+  - id: table.list
+    title: List of tables matches the tables
+    problem: The list of tables is wrong
+    source: [MOM 1.5]
+    check: list_pages
+    severity: error
+    params: {kind: table}
+    fix: Right-click the list of tables and choose Update Field, then export the PDF again.
+  - id: pages.numbered
+    title: Pages are numbered
+    problem: Pages have no numbers
+    source: [MOM 1.5, MOM 3]
+    check: page_numbers_present
+    severity: error
+    fix: Use Insert > Page Number.
+  - id: pages.front-roman
+    title: Acknowledgement and Synopsis use small roman numbers
+    problem: Front pages do not use small roman numbers
+    source: [REVIEW 3]
+    check: front_pages_roman
+    severity: error
+    params: {sections: [acknowledg, synopsis, abstract]}
+    fix: Put a section break before Chapter 1 and set the first section's number format to i, ii, iii.
+  - id: pages.body-sequence
+    title: Chapter pages numbered 1, 2, 3 without gaps
+    problem: Page numbers do not run 1, 2, 3 from Chapter 1
+    source: [MOM 1.5, MOM 3]
+    check: body_pages_sequence
+    severity: error
+    # true: the References may carry on the front matter's roman numbers (ii ... then iii). A reviewed
+    # report does this on purpose and drew no remark. Set to false if faculty say otherwise.
+    params: {roman_references: true}
+    fix: In Format Page Numbers choose Start at 1 for Chapter 1 and Continue from previous section after that.
+  - id: pages.front-length
+    title: Length of the Acknowledgement and Synopsis
+    problem: The Acknowledgement or Synopsis is too long
+    source: [REVIEW 3]
+    check: section_max_pages
+    severity: error
+    params: {sections: [acknowledg, synopsis, abstract], max_pages: 1}
+    fix: Shorten the text so that it fits on one page.
+  - id: pages.chapter-length
+    title: Chapters are long enough
+    problem: Chapters are too short
+    source: [REVIEW 5]
+    check: chapter_min_pages
+    severity: error
+    params: {min_pages: 3}
+    fix: Add detail to this chapter or merge it with a neighbour.
+  - id: pages.total
+    title: Length of the whole report
+    problem: The report is too short or too long
+    source: [REVIEW 5]
+    check: report_length
+    severity: warning    # a 45-page report was accepted
+    enabled: false       # switched off 29 Dec 2026, because longer reports are accepted
+    params: {min_pages: 30, max_pages: 40}
+    fix: Check with your guide whether this length is acceptable.
+
+  # ---- Chapters and writing ----
+  - id: chapter.opening
+    title: Chapters open with a paragraph
+    problem: A chapter does not start with a paragraph
+    source: [REVIEW 4]
+    check: chapter_opens_with_text
+    severity: error
+    fix: Add a short paragraph under the chapter title saying what the chapter covers.
+  - id: chapter.ending
+    title: Chapters end with a paragraph
+    problem: A chapter does not end with a paragraph
+    source: [REVIEW 4]
+    check: chapter_ends_with_text
+    severity: error
+    fix: Add a closing paragraph after the last table or figure.
+  - id: conclusion.unnumbered
+    title: Conclusion has no chapter number
+    problem: The Conclusion has a chapter number
+    source: [REVIEW 8]
+    check: conclusion_unnumbered
+    severity: error
+    fix: Remove "CHAPTER n" or the automatic number from the Conclusion heading.
+  - id: text.no-bullets
+    title: No bullet points
+    problem: Bullet points are used
+    source: [REVIEW 7]
+    check: no_bullets
+    severity: warning    # from one review, not in the meeting notes
+    fix: Rewrite the list as sentences.
+  - id: text.no-emphasis
+    title: No bold or italic inside paragraphs, except figure and table numbers
+    problem: Bold or italic words inside paragraphs
+    source: [REVIEW 7]
+    check: no_emphasis
+    severity: warning    # from one review, not in the meeting notes
+    params: {allow_references: true}    # "Figure 2.1" and "Table 3.1" may be bold or italic (decided 29 Dec 2026)
+    fix: Select the paragraph and remove bold and italic.
+  - id: text.no-first-person
+    title: No "I" or "we"
+    problem: '"I" or "we" is used'
+    source: [REVIEW 7]
+    check: no_first_person
+    severity: warning
+    fix: Rewrite the sentence without the person, such as "The module was tested".
+
+  # ---- Cover ----
+  - id: cover.batch
+    title: Correct batch year
+    problem: The batch year is wrong
+    source: [MOM 2.1, MOM 3]
+    check: batch_year
+    severity: error
+    fix: Correct the batch on the cover and the certificate page.
+  - id: cover.same-date
+    title: Front pages show the same, correct date
+    problem: The front pages show a wrong date
+    source: [ADDED]      # a reviewed report still had an old year on its cover
+    check: front_dates_agree
+    severity: error
+    fix: Correct the month and year on the cover, and check that the certificate page says the same.
+
+# What the meeting asked for, and how much of it code can check.
+coverage:
+  - {item: MOM 1.1, asks: Same font styles and sizes, checkable: now, rules: [font.same-family, font.same-size],
+     why: "Read exactly from the Word file. 'Same' means what most of this report uses; the notes give no sizes."}
+  - {item: MOM 1.2, asks: Justification and alignment, checkable: now, rules: [text.justified],
+     why: "Read exactly. Paragraphs under 100 characters are skipped because justifying them changes nothing."}
+  - {item: MOM 1.3, asks: "Uniform line spacing, paragraph spacing and margins", checkable: now,
+     rules: [spacing.lines, spacing.paragraphs, spacing.margins], why: "Read exactly. The notes give no values, so only differences are reported."}
+  - {item: MOM 1.4, asks: Arial wherever required, checkable: partly, rules: [font.arial],
+     why: "The notes do not say where Arial is required. The body font is checked, as a warning."}
+  - {item: MOM 1.5, asks: Page numbering and contents mapping, checkable: now,
+     rules: [pages.numbered, pages.body-sequence, contents.headings, contents.pages, figure.list, table.list],
+     why: "Needs the PDF. Without it only the wording of the contents is compared."}
+  - {item: MOM 1.6, asks: Visible table borders, checkable: now, rules: [table.borders],
+     why: "Read exactly. Partly missing lines are a warning because they may be a chosen table style."}
+  - {item: MOM 1.7, asks: Sources listed and mapped, checkable: partly, rules: [references.last, references.match],
+     why: "Numbers like [1] can be matched both ways. A source that was used but never cited cannot be known. references.match is switched off, so only the References section is checked."}
+  - {item: MOM 1.8, asks: Equation numbers on the same line at the right and mentioned, checkable: partly,
+     rules: [equation.numbered, equation.right, equation.sequence, equation.mentioned],
+     why: "Works for Word's equation tool and MathType. An equation pasted as a picture looks like any other picture."}
+  - {item: MOM 2.1, asks: Correct batch year, checkable: partly, rules: [cover.batch],
+     why: "The report cannot say what the right batch is. If it states a batch, that is compared with the one typed in or the roll number. Two real reports state none."}
+  - {item: MOM 2.2, asks: Table and figure numbers mentioned, checkable: now, rules: [figure.mentioned, table.mentioned],
+     why: "Exact text search. Whether the paragraph is the relevant one is for a person."}
+  - {item: MOM 2.3, asks: Images and diagrams identified as figures, checkable: now, rules: [caption.called-figure],
+     why: "Checks the caption word (Image 2.1, Diagram 2.1) and what the caption sits next to."}
+  - {item: MOM 2.4, asks: Figure title below and table title above, checkable: now, rules: [caption.position],
+     why: "Order is read exactly. Floating pictures can move, so those are warnings."}
+  - {item: MOM 2.5, asks: Table numbering without errors or repeats, checkable: now, rules: [table.sequence, table.number-format],
+     why: "Exact."}
+  - {item: MOM 2.6, asks: "Chapter-wise figure numbers (2.1, not 2.1.4)", checkable: now, rules: [figure.number-format, figure.sequence],
+     why: "Exact."}
+  - {item: REVIEW 2, asks: Contents only to x.y, checkable: now, rules: [contents.depth], why: "Exact."}
+  - {item: REVIEW 3, asks: Acknowledgement and Synopsis one page each with roman numbers, checkable: now,
+     rules: [pages.front-length, pages.front-roman], why: "Needs the PDF."}
+  - {item: REVIEW 4, asks: Chapters open with a description and end with a paragraph, checkable: partly,
+     rules: [chapter.opening, chapter.ending], why: "Sees that a paragraph is there. Whether it describes the chapter is for a person."}
+  - {item: REVIEW 5, asks: Chapters of 3 pages or more and a report of 30 to 40, checkable: now,
+     rules: [pages.chapter-length, pages.total], why: "Needs the PDF. The total length (pages.total) is switched off because 45 pages was accepted."}
+  - {item: REVIEW 7, asks: "No bold, italic, bullets, I or we", checkable: now,
+     rules: [text.no-emphasis, text.no-bullets, text.no-first-person], why: "Bold, italic and bullets are exact; I and we are found by text search."}
+  - {item: REVIEW 8, asks: Conclusion unnumbered, checkable: now, rules: [conclusion.unnumbered], why: "Exact."}
